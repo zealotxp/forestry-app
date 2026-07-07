@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>林业资源采集系统</title>
+<style>
+  :root {
+    --green-dark: #1a5c2a;
+    --green-mid: #2d8a47;
+    --green-light: #4db86a;
+    --green-pale: #e8f5ec;
+    --green-ultra: #f2faf4;
+    --accent-amber: #e6a817;
+    --accent-orange: #e07c3a;
+    --text-primary: #1a2e1f;
+    --text-secondary: #4a6152;
+    --text-muted: #8aa493;
+    --border: #d0e6d6;
+    --white: #ffffff;
+    --shadow-sm: 0 1px 3px rgba(26,92,42,0.08);
+    --shadow-md: 0 4px 16px rgba(26,92,42,0.12);
+    --shadow-lg: 0 8px 32px rgba(26,92,42,0.18);
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  /* ============================================================
+     PHONE SHELL
+  ============================================================ */
+  .phone-shell {
+    width: 390px;
+    height: 844px;
+    background: #1a1a1a;
+    border-radius: 52px;
+    padding: 12px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    border-radius: 42px;
+    background: var(--white);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 126px;
+    height: 37px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 100;
+  }
+
+  /* ============================================================
+     PAGES
+  ============================================================ */
+  .page {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    background: var(--white);
+    opacity: 0;
+    transform: translateX(30px);
+    transition: all 0.35s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .page.active {
+    display: flex;
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .page.slide-out {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+
+  /* ============================================================
+     STATUS BAR
+  ============================================================ */
+  .status-bar {
+    height: 50px;
+    padding: 12px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .status-bar .time { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .status-bar .icons { display: flex; gap: 5px; align-items: center; }
+  .status-bar .icons svg { color: var(--text-primary); }
+
+  /* ============================================================
+     PAGE: LOGIN
+  ============================================================ */
+  #page-login {
+    background: linear-gradient(160deg, #1a5c2a 0%, #2d8a47 60%, #4db86a 100%);
+  }
+
+  .login-bg-deco {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .login-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .login-circle.c1 { width: 320px; height: 320px; top: -100px; right: -80px; }
+  .login-circle.c2 { width: 200px; height: 200px; bottom: 100px; left: -60px; }
+  .login-circle.c3 { width: 120px; height: 120px; top: 200px; left: 20px; }
+
+  .login-header {
+    padding: 80px 32px 32px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .login-logo {
+    width: 64px;
+    height: 64px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .login-logo svg { color: white; }
+
+  .login-title { font-size: 26px; font-weight: 700; color: white; line-height: 1.2; }
+  .login-sub { font-size: 13px; color: rgba(255,255,255,0.7); margin-top: 6px; }
+
+  .login-card {
+    margin: 0 16px;
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: 28px 24px 24px;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .login-card h3 { font-size: 18px; font-weight: 600; color: var(--text-primary); margin-bottom: 20px; }
+
+  .form-group { margin-bottom: 14px; }
+
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; display: block; }
+
+  .form-input {
+    width: 100%;
+    height: 46px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 14px;
+    font-size: 14px;
+    color: var(--text-primary);
+    outline: none;
+    background: var(--green-ultra);
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus { border-color: var(--green-mid); background: white; }
+
+  .form-input-icon {
+    position: relative;
+  }
+
+  .form-input-icon .form-input { padding-left: 42px; }
+  .form-input-icon .fi-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+  }
+
+  .login-btn {
+    width: 100%;
+    height: 50px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(45,138,71,0.4);
+  }
+
+  .login-btn:active { transform: scale(0.98); }
+
+  .login-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+
+  .login-link { font-size: 12px; color: var(--green-mid); cursor: pointer; }
+
+  .login-bottom {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 32px;
+  }
+
+  .login-bottom p { font-size: 11px; color: rgba(255,255,255,0.5); text-align: center; }
+
+  /* ============================================================
+     PAGE: HOME
+  ============================================================ */
+  #page-home { background: var(--green-ultra); }
+
+  .home-header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    padding: 50px 20px 20px;
+    flex-shrink: 0;
+    border-radius: 0 0 28px 28px;
+  }
+
+  .home-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .home-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+
+  .home-greeting { flex: 1; margin-left: 10px; }
+  .home-greeting .name { font-size: 16px; font-weight: 600; color: white; }
+  .home-greeting .role { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 1px; }
+
+  .home-notif {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  .notif-dot {
+    position: absolute;
+    top: 7px; right: 7px;
+    width: 8px; height: 8px;
+    background: var(--accent-amber);
+    border-radius: 50%;
+    border: 2px solid var(--green-dark);
+  }
+
+  /* Stats cards */
+  .home-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.18);
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+  }
+
+  .stat-card .val { font-size: 22px; font-weight: 700; color: white; line-height: 1; }
+  .stat-card .lbl { font-size: 10px; color: rgba(255,255,255,0.75); margin-top: 3px; }
+
+  /* Home scroll area */
+  .home-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    padding-bottom: 80px;
+  }
+
+  .home-scroll::-webkit-scrollbar { display: none; }
+
+  /* Quick actions */
+  .section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-title .more { font-size: 12px; color: var(--green-mid); font-weight: 400; }
+
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .qa-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 8px 4px;
+    border-radius: var(--radius-md);
+    transition: background 0.15s;
+  }
+
+  .qa-item:active { background: var(--border); }
+
+  .qa-icon {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .qa-icon.green { background: linear-gradient(135deg, #1a5c2a, #2d8a47); }
+  .qa-icon.teal { background: linear-gradient(135deg, #1a7a5c, #2da47a); }
+  .qa-icon.amber { background: linear-gradient(135deg, #b87014, #e6a817); }
+  .qa-icon.blue { background: linear-gradient(135deg, #1a3c8a, #2d6ab8); }
+  .qa-icon.purple { background: linear-gradient(135deg, #4a1a8a, #7a4ab8); }
+  .qa-icon.red { background: linear-gradient(135deg, #8a1a1a, #b84a4a); }
+  .qa-icon.brown { background: linear-gradient(135deg, #5c3a1a, #8a5c2a); }
+  .qa-icon.slate { background: linear-gradient(135deg, #2a3a4a, #4a6a7a); }
+
+  .qa-label { font-size: 11px; color: var(--text-secondary); text-align: center; line-height: 1.2; }
+
+  /* Map preview */
+  .map-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .map-preview {
+    height: 140px;
+    background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 50%, #81c784 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-grid-lines {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .map-roads {
+    position: absolute;
+    inset: 0;
+  }
+
+  .map-dot {
+    position: absolute;
+    width: 12px; height: 12px;
+    background: var(--green-dark);
+    border-radius: 50%;
+    border: 2.5px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(26,92,42,0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(26,92,42,0); }
+  }
+
+  .map-pin { position: absolute; font-size: 18px; }
+
+  .map-info {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .map-location { font-size: 12px; color: var(--text-secondary); }
+  .map-location strong { display: block; font-size: 13px; color: var(--text-primary); }
+  .map-full-btn {
+    font-size: 11px;
+    color: var(--green-mid);
+    background: var(--green-pale);
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+
+  /* Recent records */
+  .record-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .record-item {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .record-item:active { transform: scale(0.98); }
+
+  .record-icon {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ri-seed { background: linear-gradient(135deg, #e8f5ec, #c8e6c9); }
+  .ri-plant { background: linear-gradient(135deg, #e8f4fd, #c8dff6); }
+  .ri-fungi { background: linear-gradient(135deg, #fef3e8, #f5d9b8); }
+  .ri-micro { background: linear-gradient(135deg, #f3e8fe, #dbb8f5); }
+  .ri-animal { background: linear-gradient(135deg, #fde8e8, #f5b8b8); }
+
+  .record-info { flex: 1; min-width: 0; }
+  .record-name { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .record-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .record-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .badge-pending { background: #fff3cd; color: #856404; }
+  .badge-uploaded { background: #d1e7dd; color: #0f5132; }
+  .badge-reviewing { background: #cff4fc; color: #055160; }
+  .badge-returned { background: #f8d7da; color: #842029; }
+
+  /* ============================================================
+     PAGE: COLLECT (直接采集)
+  ============================================================ */
+  #page-collect { background: var(--green-ultra); }
+
+  .page-header {
+    background: white;
+    padding: 50px 20px 14px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .back-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--green-ultra);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .page-title { font-size: 17px; font-weight: 600; color: var(--text-primary); }
+  .page-subtitle { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .page-action {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--green-mid);
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  /* Resource type tabs */
+  .type-tabs {
+    background: white;
+    padding: 0 16px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .type-tabs::-webkit-scrollbar { display: none; }
+
+  .type-tab {
+    flex-shrink: 0;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  .type-tab.active {
+    color: var(--green-dark);
+    font-weight: 600;
+    border-bottom-color: var(--green-dark);
+  }
+
+  /* Collect scroll */
+  .collect-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    padding-bottom: 80px;
+  }
+
+  .collect-scroll::-webkit-scrollbar { display: none; }
+
+  /* Species form card */
+  .form-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .form-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .form-card-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-mid); }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .field-row.full { grid-template-columns: 1fr; }
+
+  .field-group { display: flex; flex-direction: column; gap: 4px; }
+  .field-label { font-size: 11px; color: var(--text-secondary); }
+
+  .field-input {
+    height: 38px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--green-ultra);
+    outline: none;
+  }
+
+  .field-input.filled { background: white; border-color: var(--green-light); }
+
+  .field-select {
+    height: 38px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--green-ultra);
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238aa493' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+  }
+
+  /* Photo upload */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .photo-slot {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .photo-add {
+    background: var(--green-ultra);
+    border: 1.5px dashed var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    gap: 3px;
+    border-radius: 10px;
+    aspect-ratio: 1;
+  }
+
+  .photo-add span { font-size: 10px; color: var(--text-muted); }
+
+  .photo-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--green-pale);
+  }
+
+  .photo-thumb-mock {
+    width: 100%;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, #c8e6c9, #a5d6a7);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  /* GPS row */
+  .gps-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 10px;
+    background: var(--green-ultra);
+  }
+
+  .gps-val { font-size: 12px; color: var(--text-secondary); flex: 1; }
+  .gps-btn {
+    font-size: 11px;
+    color: var(--green-mid);
+    background: var(--green-pale);
+    padding: 4px 8px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* Collect footer */
+  .collect-footer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 12px 16px;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-draft {
+    flex: 1;
+    height: 46px;
+    border: 1.5px solid var(--green-mid);
+    color: var(--green-mid);
+    background: white;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-save {
+    flex: 2;
+    height: 46px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(45,138,71,0.35);
+  }
+
+  /* ============================================================
+     PAGE: SCAN (扫码采集)
+  ============================================================ */
+  #page-scan { background: #000; }
+
+  .scan-viewfinder {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .scan-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #0a2010 0%, #0d2d15 50%, #0a2010 100%);
+  }
+
+  .scan-frame {
+    width: 220px; height: 220px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .scan-corner {
+    position: absolute;
+    width: 28px; height: 28px;
+    border-color: #4db86a;
+    border-style: solid;
+  }
+
+  .scan-corner.tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 6px 0 0 0; }
+  .scan-corner.tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-radius: 0 6px 0 0; }
+  .scan-corner.bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 6px; }
+  .scan-corner.br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 6px 0; }
+
+  .scan-line {
+    position: absolute;
+    left: 3px; right: 3px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #4db86a, transparent);
+    animation: scan-move 2s ease-in-out infinite;
+    z-index: 3;
+  }
+
+  @keyframes scan-move {
+    0% { top: 3px; opacity: 1; }
+    50% { top: calc(100% - 3px); opacity: 1; }
+    100% { top: 3px; opacity: 1; }
+  }
+
+  .scan-dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(77,184,106,0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+    z-index: 1;
+  }
+
+  .scan-hint {
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    text-align: center;
+  }
+
+  .scan-hint p { font-size: 13px; color: rgba(255,255,255,0.7); }
+
+  .scan-mode-pills {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    justify-content: center;
+  }
+
+  .scan-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .scan-pill.active { background: var(--green-mid); color: white; }
+  .scan-pill.inactive { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.15); }
+
+  .scan-bottom {
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(20px);
+    padding: 20px 20px 40px;
+    flex-shrink: 0;
+  }
+
+  .scan-result {
+    background: rgba(77,184,106,0.1);
+    border: 1px solid rgba(77,184,106,0.3);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .scan-result-icon {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: rgba(77,184,106,0.2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .scan-result-text .code { font-size: 15px; font-weight: 600; color: #4db86a; }
+  .scan-result-text .desc { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  .scan-action-btn {
+    width: 100%;
+    height: 50px;
+    background: var(--green-mid);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ============================================================
+     PAGE: UPLOAD (上传管理)
+  ============================================================ */
+  #page-upload { background: var(--green-ultra); }
+
+  .upload-tabs {
+    background: white;
+    display: flex;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+
+  .upload-tabs::-webkit-scrollbar { display: none; }
+
+  .upload-tab {
+    flex-shrink: 0;
+    padding: 12px 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2.5px solid transparent;
+    white-space: nowrap;
+    position: relative;
+    transition: color 0.2s;
+  }
+
+  .upload-tab.active {
+    color: var(--green-dark);
+    font-weight: 600;
+    border-bottom-color: var(--green-dark);
+  }
+
+  .tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px; height: 16px;
+    background: #dc3545;
+    color: white;
+    border-radius: 50%;
+    font-size: 9px;
+    font-weight: 700;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+
+  .upload-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    padding-bottom: 80px;
+  }
+
+  .upload-scroll::-webkit-scrollbar { display: none; }
+
+  /* Batch action bar */
+  .batch-bar {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .batch-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .checkbox-mock {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 5px;
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+
+  .checkbox-mock.checked {
+    background: var(--green-mid);
+    border-color: var(--green-mid);
+  }
+
+  .batch-actions { display: flex; gap: 8px; }
+
+  .batch-btn {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid;
+  }
+
+  .batch-btn.upload { background: var(--green-mid); color: white; border-color: var(--green-mid); }
+  .batch-btn.delete { background: white; color: #dc3545; border-color: #f5c2c7; }
+
+  /* Upload record card */
+  .upload-card {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .upload-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .upload-thumb {
+    width: 52px; height: 52px;
+    border-radius: 10px;
+    background: var(--green-pale);
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+
+  .upload-info { flex: 1; min-width: 0; }
+  .upload-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .upload-type { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .upload-time { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+  .upload-card-bottom {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-right: 8px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .upload-percent { font-size: 11px; color: var(--text-muted); min-width: 30px; }
+
+  .upload-action {
+    font-size: 11px;
+    color: var(--green-mid);
+    cursor: pointer;
+    padding: 4px 8px;
+    background: var(--green-pale);
+    border-radius: 20px;
+  }
+
+  /* ============================================================
+     PAGE: MINE (我的)
+  ============================================================ */
+  #page-mine { background: var(--green-ultra); }
+
+  .mine-header {
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+    padding: 50px 20px 28px;
+    flex-shrink: 0;
+  }
+
+  .mine-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .mine-avatar {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid rgba(255,255,255,0.5);
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+
+  .mine-info .username { font-size: 18px; font-weight: 700; color: white; }
+  .mine-info .user-id { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 3px; }
+
+  .mine-badges {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .mine-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.9);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  .mine-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 20px;
+    background: rgba(0,0,0,0.15);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .mine-stat {
+    padding: 12px 8px;
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .mine-stat:last-child { border-right: none; }
+  .mine-stat .val { font-size: 22px; font-weight: 700; color: white; }
+  .mine-stat .lbl { font-size: 10px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+  .mine-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    padding-bottom: 90px;
+  }
+
+  .mine-scroll::-webkit-scrollbar { display: none; }
+
+  /* Settings list */
+  .settings-section {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .settings-section-title {
+    padding: 10px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--green-ultra);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .setting-item {
+    display: flex;
+    align-items: center;
+    padding: 13px 14px;
+    gap: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  .setting-item:last-child { border-bottom: none; }
+  .setting-item:active { background: var(--green-ultra); }
+
+  .setting-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .si-green { background: #d1e7dd; }
+  .si-blue { background: #d0e4f5; }
+  .si-amber { background: #fff3cd; }
+  .si-red { background: #f8d7da; }
+  .si-purple { background: #e9d5fb; }
+  .si-slate { background: #e2e8f0; }
+
+  .setting-text { flex: 1; }
+  .setting-name { font-size: 14px; color: var(--text-primary); }
+  .setting-desc { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .setting-right { display: flex; align-items: center; gap: 6px; }
+  .setting-value { font-size: 12px; color: var(--text-muted); }
+  .setting-arrow { color: var(--text-muted); }
+
+  /* Toggle switch */
+  .toggle {
+    width: 40px; height: 22px;
+    border-radius: 11px;
+    background: var(--green-mid);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .toggle.off { background: #dee2e6; }
+
+  .toggle-thumb {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: white;
+    position: absolute;
+    top: 2px; right: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    transition: transform 0.2s;
+  }
+
+  .toggle.off .toggle-thumb { transform: translateX(-18px); }
+
+  /* ============================================================
+     PAGE: DETAIL (采集详情)
+  ============================================================ */
+  #page-detail { background: var(--green-ultra); }
+
+  .detail-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 90px;
+  }
+
+  .detail-scroll::-webkit-scrollbar { display: none; }
+
+  .detail-photos {
+    height: 220px;
+    background: var(--green-pale);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .detail-photo-slider {
+    display: flex;
+    height: 100%;
+    width: 300%;
+    transition: transform 0.4s;
+  }
+
+  .detail-photo {
+    width: 33.33%;
+    height: 100%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+  }
+
+  .dp1 { background: linear-gradient(135deg, #c8e6c9, #a5d6a7); }
+  .dp2 { background: linear-gradient(135deg, #b2dfdb, #80cbc4); }
+  .dp3 { background: linear-gradient(135deg, #dcedc8, #c5e1a5); }
+
+  .photo-indicators {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+  }
+
+  .pi-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+  }
+
+  .pi-dot.active { background: white; width: 18px; border-radius: 3px; }
+
+  .detail-body {
+    padding: 16px;
+  }
+
+  .detail-header {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .detail-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .detail-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  .detail-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--green-pale);
+    color: var(--green-dark);
+    font-weight: 500;
+  }
+
+  .detail-tag.type { background: #d0e4f5; color: #1a3c8a; }
+  .detail-tag.status { background: #d1e7dd; color: #0f5132; }
+
+  .detail-id { font-size: 12px; color: var(--text-muted); }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .info-item {
+    background: white;
+    border-radius: var(--radius-md);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .info-label { font-size: 10px; color: var(--text-muted); margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .info-value { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+
+  .info-item.full { grid-column: 1 / -1; }
+
+  .detail-footer {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 12px 16px;
+    background: white;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-edit {
+    flex: 1;
+    height: 46px;
+    border: 1.5px solid var(--green-mid);
+    color: var(--green-mid);
+    background: white;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .btn-upload {
+    flex: 2;
+    height: 46px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(45,138,71,0.35);
+  }
+
+  /* ============================================================
+     BOTTOM NAV
+  ============================================================ */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 70px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 8px 8px;
+    z-index: 50;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    padding: 6px 16px;
+    border-radius: 14px;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .nav-item:active { background: var(--green-pale); }
+
+  .nav-icon { position: relative; }
+
+  .nav-badge {
+    position: absolute;
+    top: -3px; right: -6px;
+    width: 14px; height: 14px;
+    background: #dc3545;
+    border-radius: 50%;
+    font-size: 8px;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .nav-item.active .nav-label { color: var(--green-dark); font-weight: 600; }
+  .nav-item.active svg { color: var(--green-dark); }
+
+  /* Center FAB */
+  .nav-fab {
+    width: 54px; height: 54px;
+    background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(45,138,71,0.45);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+
+  .nav-fab:active { transform: scale(0.92); }
+
+  /* ============================================================
+     TOAST & OVERLAYS
+  ============================================================ */
+  .toast {
+    position: absolute;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(26,26,26,0.9);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 13px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 200;
+    backdrop-filter: blur(10px);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Loading overlay */
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .loading-overlay.show { opacity: 1; pointer-events: all; }
+
+  .loading-spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--green-mid);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text { font-size: 13px; color: var(--text-secondary); }
+
+  /* ============================================================
+     SVG ICONS INLINE
+  ============================================================ */
+  .icon { display: inline-block; vertical-align: middle; }
+
+  /* Animations */
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .float-anim { animation: float 3s ease-in-out infinite; }
+
+</style>
+</head>
+<body>
+
+<div class="phone-shell">
+  <div class="phone-screen" id="app">
+    <div class="dynamic-island"></div>
+
+    <!-- ========================================================
+         PAGE: LOGIN
+    ======================================================== -->
+    <div class="page active" id="page-login">
+      <div class="login-bg-deco">
+        <div class="login-circle c1"></div>
+        <div class="login-circle c2"></div>
+        <div class="login-circle c3"></div>
+      </div>
+
+      <div class="login-header">
+        <div class="login-logo">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L8 7H4l2 4-2 4h4l4 7 4-7h4l-2-4 2-4h-4L12 2z" fill="rgba(255,255,255,0.9)" stroke="rgba(255,255,255,0.5)" stroke-width="0.5"/>
+            <circle cx="12" cy="11" r="2.5" fill="rgba(255,255,255,0.6)"/>
+          </svg>
+        </div>
+        <div class="login-title">林业资源采集系统</div>
+        <div class="login-sub">野外调查 · 数据采集 · 智慧林业</div>
+      </div>
+
+      <div class="login-card">
+        <h3>账号登录</h3>
+        <div class="form-group">
+          <label class="form-label">账号</label>
+          <div class="form-input-icon">
+            <svg class="fi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <input class="form-input" type="text" placeholder="请输入账号" value="collector_001">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <div class="form-input-icon">
+            <svg class="fi-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <input class="form-input" type="password" placeholder="请输入密码" value="••••••••">
+          </div>
+        </div>
+        <button class="login-btn" onclick="goPage('home')">登 录</button>
+        <div class="login-footer">
+          <span class="login-link">忘记密码？</span>
+          <span class="login-link">注册账号</span>
+        </div>
+      </div>
+
+      <div class="login-bottom">
+        <p>湖南省林业种苗繁育示范中心<br>数据采集管理系统 v2.1.0</p>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE: HOME
+    ======================================================== -->
+    <div class="page" id="page-home">
+      <div class="home-header">
+        <div class="home-header-top">
+          <div class="home-avatar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="12" cy="7" r="4" stroke="white" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="home-greeting">
+            <div class="name">张研究员</div>
+            <div class="role">湖南省林业采集站 · 采集员</div>
+          </div>
+          <div class="home-notif" onclick="showToast('暂无新消息')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <div class="notif-dot"></div>
+          </div>
+        </div>
+        <div class="home-stats">
+          <div class="stat-card">
+            <div class="val">23</div>
+            <div class="lbl">本月采集</div>
+          </div>
+          <div class="stat-card">
+            <div class="val">7</div>
+            <div class="lbl">待上传</div>
+          </div>
+          <div class="stat-card">
+            <div class="val">156</div>
+            <div class="lbl">累计记录</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-scroll">
+        <!-- Quick Actions -->
+        <div class="section-title" style="margin-top:4px">
+          <span>快捷入口</span>
+        </div>
+        <div class="quick-actions">
+          <div class="qa-item" onclick="goCollect(0)">
+            <div class="qa-icon green">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L8 7H4l2 4-2 4h4l4 7 4-7h4l-2-4 2-4h-4L12 2z" stroke="white" stroke-width="1.5" fill="rgba(255,255,255,0.2)"/></svg>
+            </div>
+            <span class="qa-label">植物种子</span>
+          </div>
+          <div class="qa-item" onclick="goCollect(1)">
+            <div class="qa-icon teal">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 22V12m0 0C8 12 4 8 4 4c4 0 8 4 8 8zm0 0c4 0 8-4 8-8-4 0-8 4-8 8z" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <span class="qa-label">离体活体</span>
+          </div>
+          <div class="qa-item" onclick="goCollect(2)">
+            <div class="qa-icon amber">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="white" stroke-width="1.5"/><path d="M12 8c-2 0-4-1-5-3m10 3c2 0 4-1 5-3M12 16c-2 0-4 1-5 3m10-3c2 0 4 1 5 3" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <span class="qa-label">药用真菌</span>
+          </div>
+          <div class="qa-item" onclick="goCollect(3)">
+            <div class="qa-icon blue">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18" stroke="white" stroke-width="1.5"/></svg>
+            </div>
+            <span class="qa-label">功能微生物</span>
+          </div>
+          <div class="qa-item" onclick="goCollect(4)">
+            <div class="qa-icon purple">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="white" stroke-width="1.5"/><path d="M9 22V12h6v10" stroke="white" stroke-width="1.5"/></svg>
+            </div>
+            <span class="qa-label">动物资源</span>
+          </div>
+          <div class="qa-item" onclick="goPage('scan')">
+            <div class="qa-icon red">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="white" stroke-width="1.5"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="white" stroke-width="1.5"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="white" stroke-width="1.5"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="white" stroke-width="1.5"/></svg>
+            </div>
+            <span class="qa-label">扫码采集</span>
+          </div>
+          <div class="qa-item" onclick="goPage('upload')">
+            <div class="qa-icon brown">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="white" stroke-width="1.5" stroke-linecap="round"/><polyline points="17 8 12 3 7 8" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="3" x2="12" y2="15" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <span class="qa-label">数据上传</span>
+          </div>
+          <div class="qa-item" onclick="goPage('mine')">
+            <div class="qa-icon slate">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.5"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="white" stroke-width="1.5"/></svg>
+            </div>
+            <span class="qa-label">系统设置</span>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div class="section-title">
+          <span>当前位置</span>
+          <span class="more">查看大图 ›</span>
+        </div>
+        <div class="map-card" style="margin-bottom:16px">
+          <div class="map-preview">
+            <div class="map-grid-lines"></div>
+            <!-- Simulated road paths -->
+            <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:1" viewBox="0 0 300 140" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 70 Q60 50 120 70 T240 60 L300 65" stroke="rgba(255,255,255,0.5)" stroke-width="2" fill="none"/>
+              <path d="M0 100 Q80 90 150 100 T300 95" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="none"/>
+              <path d="M120 0 Q130 50 120 70 T110 140" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="none"/>
+              <path d="M200 0 L200 140" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="none"/>
+              <circle cx="150" cy="65" r="24" fill="rgba(26,92,42,0.15)" stroke="rgba(26,92,42,0.3)" stroke-width="1"/>
+            </svg>
+            <div class="map-dot" style="top:55px;left:147px"></div>
+            <div class="map-pin" style="top:20px;left:60px;font-size:14px">🌲</div>
+            <div class="map-pin" style="top:80px;right:50px;font-size:14px">🌿</div>
+            <div class="map-pin" style="top:30px;right:80px;font-size:12px">📍</div>
+          </div>
+          <div class="map-info">
+            <div class="map-location">
+              <strong>湖南省长沙市望城区</strong>
+              N28°23'45" E112°56'32"
+            </div>
+            <div class="map-full-btn" onclick="showToast('打开完整地图')">定位更新</div>
+          </div>
+        </div>
+
+        <!-- Recent -->
+        <div class="section-title">
+          <span>最近采集</span>
+          <span class="more" onclick="goPage('upload')">查看全部 ›</span>
+        </div>
+        <div class="record-list">
+          <div class="record-item" onclick="goPage('detail')">
+            <div class="record-icon ri-seed">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L8 7H4l2 4-2 4h4l4 7 4-7h4l-2-4 2-4h-4L12 2z" stroke="#2d8a47" stroke-width="1.5" fill="#c8e6c9"/></svg>
+            </div>
+            <div class="record-info">
+              <div class="record-name">马尾松 Pinus massoniana</div>
+              <div class="record-meta">植物种子 · 2026-06-10 09:23</div>
+            </div>
+            <div class="record-badge badge-pending">待上传</div>
+          </div>
+          <div class="record-item" onclick="goPage('detail')">
+            <div class="record-icon ri-plant">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 22V12m0 0C8 12 4 8 4 4c4 0 8 4 8 8zm0 0c4 0 8-4 8-8-4 0-8 4-8 8z" stroke="#1a6ab8" stroke-width="1.5"/></svg>
+            </div>
+            <div class="record-info">
+              <div class="record-name">银杏 Ginkgo biloba</div>
+              <div class="record-meta">离体活体 · 2026-06-09 15:47</div>
+            </div>
+            <div class="record-badge badge-reviewing">审核中</div>
+          </div>
+          <div class="record-item" onclick="goPage('detail')">
+            <div class="record-icon ri-fungi">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="#c07a20" stroke-width="1.5"/><path d="M12 8c-2 0-3-1-4-3m8 3c2 0 3-1 4-3M12 16c-2 0-3 1-4 3m8-3c2 0 3 1 4 3" stroke="#c07a20" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </div>
+            <div class="record-info">
+              <div class="record-name">灵芝 Ganoderma lucidum</div>
+              <div class="record-meta">药用真菌 · 2026-06-09 11:30</div>
+            </div>
+            <div class="record-badge badge-uploaded">已上传</div>
+          </div>
+          <div class="record-item" onclick="goPage('detail')">
+            <div class="record-icon ri-animal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#b84a4a" stroke-width="1.5"/></svg>
+            </div>
+            <div class="record-info">
+              <div class="record-name">红腹锦鸡 Chrysolophus pictus</div>
+              <div class="record-meta">动物资源 · 2026-06-08 08:15</div>
+            </div>
+            <div class="record-badge badge-returned">已退回</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="bottom-nav">
+        <div class="nav-item active" onclick="goPage('home')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#1a5c2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="nav-label">首页</span>
+        </div>
+        <div class="nav-item" onclick="goPage('collect')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <span class="nav-label">采集</span>
+        </div>
+        <div class="nav-fab" onclick="goPage('scan')">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="white" stroke-width="2"/></svg>
+        </div>
+        <div class="nav-item" onclick="goPage('upload')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/><polyline points="17 8 12 3 7 8" stroke="#8aa493" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="3" x2="12" y2="15" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            <div class="nav-badge">7</div>
+          </div>
+          <span class="nav-label">上传</span>
+        </div>
+        <div class="nav-item" onclick="goPage('mine')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="#8aa493" stroke-width="2"/></svg>
+          </div>
+          <span class="nav-label">我的</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE: COLLECT (直接采集 - 植物种子)
+    ======================================================== -->
+    <div class="page" id="page-collect">
+      <div class="page-header">
+        <div class="back-btn" onclick="goPage('home')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#1a5c2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="page-title">直接采集</div>
+          <div class="page-subtitle">新增采集记录</div>
+        </div>
+        <div class="page-action" onclick="showToast('已保存草稿')">草稿</div>
+      </div>
+
+      <!-- Resource type tabs -->
+      <div class="type-tabs">
+        <div class="type-tab active" onclick="switchTab(this)">植物种子</div>
+        <div class="type-tab" onclick="switchTab(this)">离体活体</div>
+        <div class="type-tab" onclick="switchTab(this)">药用真菌</div>
+        <div class="type-tab" onclick="switchTab(this)">功能微生物</div>
+        <div class="type-tab" onclick="switchTab(this)">动物资源</div>
+      </div>
+
+      <div class="collect-scroll">
+        <!-- Basic info -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <div class="dot"></div>基本信息
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">采集编号</label>
+              <input class="field-input filled" value="SC-2026-001234" readonly>
+            </div>
+            <div class="field-group">
+              <label class="field-label">采集日期</label>
+              <input class="field-input filled" type="date" value="2026-06-10">
+            </div>
+          </div>
+          <div class="field-row full">
+            <div class="field-group">
+              <label class="field-label">物种名称 <span style="color:#dc3545">*</span></label>
+              <input class="field-input filled" placeholder="请输入中文名或学名" value="马尾松">
+            </div>
+          </div>
+          <div class="field-row full">
+            <div class="field-group">
+              <label class="field-label">拉丁学名</label>
+              <input class="field-input filled" placeholder="Latin name" value="Pinus massoniana Lamb.">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">科名 <span style="color:#dc3545">*</span></label>
+              <input class="field-input filled" value="松科 Pinaceae">
+            </div>
+            <div class="field-group">
+              <label class="field-label">属名</label>
+              <input class="field-input filled" value="松属 Pinus">
+            </div>
+          </div>
+        </div>
+
+        <!-- Location -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <div class="dot" style="background:var(--accent-amber)"></div>采集地点
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">省份</label>
+              <select class="field-select">
+                <option selected>湖南省</option>
+                <option>湖北省</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label">市/县</label>
+              <select class="field-select">
+                <option selected>长沙市</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row full">
+            <div class="field-group">
+              <label class="field-label">详细地点</label>
+              <input class="field-input filled" value="望城区铜官镇石渚湖林区">
+            </div>
+          </div>
+          <div class="field-row full">
+            <div class="field-group">
+              <label class="field-label">GPS坐标</label>
+              <div class="gps-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="color:#2d8a47;flex-shrink:0">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                  <line x1="12" y1="2" x2="12" y2="5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="12" y1="19" x2="12" y2="22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="2" y1="12" x2="5" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="19" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span class="gps-val">N28°23'45" E112°56'32" 海拔:286m</span>
+                <div class="gps-btn" onclick="showToast('GPS定位中...')">重新定位</div>
+              </div>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">海拔 (m)</label>
+              <input class="field-input filled" value="286">
+            </div>
+            <div class="field-group">
+              <label class="field-label">坡向</label>
+              <select class="field-select">
+                <option selected>东南坡</option>
+                <option>北坡</option>
+                <option>南坡</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seed info -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <div class="dot" style="background:#1a6ab8"></div>种子信息
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">采集数量(g/粒)</label>
+              <input class="field-input filled" value="150g">
+            </div>
+            <div class="field-group">
+              <label class="field-label">成熟度</label>
+              <select class="field-select">
+                <option selected>完全成熟</option>
+                <option>七八分熟</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label">母树树龄(年)</label>
+              <input class="field-input filled" value="35">
+            </div>
+            <div class="field-group">
+              <label class="field-label">母树胸径(cm)</label>
+              <input class="field-input filled" value="28.5">
+            </div>
+          </div>
+          <div class="field-row full">
+            <div class="field-group">
+              <label class="field-label">生境描述</label>
+              <input class="field-input filled" value="山坡针叶混交林，植被覆盖度约80%">
+            </div>
+          </div>
+        </div>
+
+        <!-- Photos -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <div class="dot" style="background:#7a4ab8"></div>现场照片
+            <span style="font-size:11px;color:var(--text-muted);font-weight:400;margin-left:4px">(最多12张)</span>
+          </div>
+          <div class="photo-grid">
+            <div class="photo-thumb-mock">🌲</div>
+            <div class="photo-thumb-mock">🌿</div>
+            <div class="photo-thumb-mock">🔬</div>
+            <div class="photo-add" onclick="showToast('调用相机/相册')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="#8aa493" stroke-width="1.5"/><circle cx="12" cy="13" r="4" stroke="#8aa493" stroke-width="1.5"/></svg>
+              <span>添加</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-card">
+          <div class="form-card-title">
+            <div class="dot" style="background:#8aa493"></div>备注
+          </div>
+          <div class="field-row full">
+            <div class="field-group">
+              <textarea class="field-input" style="height:72px;padding-top:8px;resize:none;line-height:1.5" placeholder="其他补充说明...">采集时发现周边有多株同龄马尾松，建议扩大采集范围。</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="collect-footer">
+        <button class="btn-draft" onclick="showToast('草稿已保存')">暂存草稿</button>
+        <button class="btn-save" onclick="showSaveSuccess()">保存记录</button>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE: SCAN (扫码采集)
+    ======================================================== -->
+    <div class="page" id="page-scan">
+      <div style="background:#000;padding:50px 20px 14px;display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <div class="back-btn" style="background:rgba(255,255,255,0.1)" onclick="goBack()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="page-title" style="color:white">扫码采集</div>
+          <div class="page-subtitle" style="color:rgba(255,255,255,0.5)">扫描采集编号二维码</div>
+        </div>
+        <div style="margin-left:auto;color:rgba(255,255,255,0.6);font-size:13px;cursor:pointer" onclick="showToast('手电筒已开启')">💡</div>
+      </div>
+
+      <div class="scan-viewfinder">
+        <div class="scan-bg"></div>
+        <div class="scan-dots"></div>
+        <div class="scan-frame">
+          <div class="scan-corner tl"></div>
+          <div class="scan-corner tr"></div>
+          <div class="scan-corner bl"></div>
+          <div class="scan-corner br"></div>
+          <div class="scan-line"></div>
+        </div>
+        <div class="scan-hint">
+          <p>将二维码/条形码对准框内</p>
+          <div class="scan-mode-pills">
+            <div class="scan-pill active">二维码</div>
+            <div class="scan-pill inactive" onclick="switchScanMode(this)">条形码</div>
+            <div class="scan-pill inactive" onclick="switchScanMode(this)">手动输入</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="scan-bottom">
+        <div class="scan-result">
+          <div class="scan-result-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4" stroke="#4db86a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="#4db86a" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="scan-result-text">
+            <div class="code">SC-2026-001234</div>
+            <div class="desc">植物种子 · 马尾松 · 已识别</div>
+          </div>
+        </div>
+        <button class="scan-action-btn" onclick="goPage('collect'); showToast('已关联采集编号')">关联并采集</button>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE: UPLOAD (上传管理)
+    ======================================================== -->
+    <div class="page" id="page-upload">
+      <div class="page-header">
+        <div class="back-btn" onclick="goBack()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#1a5c2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="page-title">上传管理</div>
+          <div class="page-subtitle">数据上传与审核追踪</div>
+        </div>
+        <div class="page-action" onclick="showToast('批量上传已启动')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="margin-right:2px;vertical-align:middle"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="#2d8a47" stroke-width="2" stroke-linecap="round"/><polyline points="17 8 12 3 7 8" stroke="#2d8a47" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="3" x2="12" y2="15" stroke="#2d8a47" stroke-width="2" stroke-linecap="round"/></svg>
+          全部上传
+        </div>
+      </div>
+
+      <div class="upload-tabs">
+        <div class="upload-tab active" onclick="switchUploadTab(this)">待上传<span class="tab-count">7</span></div>
+        <div class="upload-tab" onclick="switchUploadTab(this)">已上传</div>
+        <div class="upload-tab" onclick="switchUploadTab(this)">审核中<span class="tab-count">3</span></div>
+        <div class="upload-tab" onclick="switchUploadTab(this)">已退回<span class="tab-count">1</span></div>
+        <div class="upload-tab" onclick="switchUploadTab(this)">草稿</div>
+      </div>
+
+      <div class="upload-scroll">
+        <!-- Batch bar -->
+        <div class="batch-bar">
+          <div class="batch-check">
+            <div class="checkbox-mock checked" onclick="toggleCheck(this)">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span>全选 (7条)</span>
+          </div>
+          <div class="batch-actions">
+            <div class="batch-btn upload" onclick="showUploadProgress()">批量上传</div>
+            <div class="batch-btn delete" onclick="showToast('确认删除所选记录？')">删除</div>
+          </div>
+        </div>
+
+        <!-- Upload cards -->
+        <div class="upload-card">
+          <div class="upload-card-top">
+            <div class="upload-thumb">🌲</div>
+            <div class="upload-info">
+              <div class="upload-name">马尾松 Pinus massoniana</div>
+              <div class="upload-type">植物种子 · 3张照片 · 1.8MB</div>
+              <div class="upload-time">采集时间：2026-06-10 09:23</div>
+            </div>
+            <div class="checkbox-mock checked" style="margin-top:2px">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="upload-card-bottom">
+            <div class="progress-bar"><div class="progress-fill" style="width:68%"></div></div>
+            <div class="upload-percent">68%</div>
+            <div class="upload-action" onclick="showToast('继续上传')">上传中</div>
+          </div>
+        </div>
+
+        <div class="upload-card">
+          <div class="upload-card-top">
+            <div class="upload-thumb">🌿</div>
+            <div class="upload-info">
+              <div class="upload-name">野生三七 Panax notoginseng</div>
+              <div class="upload-type">植物种子 · 5张照片 · 3.2MB</div>
+              <div class="upload-time">采集时间：2026-06-10 08:45</div>
+            </div>
+            <div class="checkbox-mock checked">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="upload-card-bottom">
+            <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+            <div class="upload-percent">待传</div>
+            <div class="upload-action" onclick="showToast('开始上传')">立即上传</div>
+          </div>
+        </div>
+
+        <div class="upload-card">
+          <div class="upload-card-top">
+            <div class="upload-thumb">🍄</div>
+            <div class="upload-info">
+              <div class="upload-name">猴头菇 Hericium erinaceus</div>
+              <div class="upload-type">药用真菌 · 4张照片 · 2.5MB</div>
+              <div class="upload-time">采集时间：2026-06-09 16:12</div>
+            </div>
+            <div class="checkbox-mock checked">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="upload-card-bottom">
+            <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+            <div class="upload-percent">待传</div>
+            <div class="upload-action" onclick="showToast('开始上传')">立即上传</div>
+          </div>
+        </div>
+
+        <div class="upload-card">
+          <div class="upload-card-top">
+            <div class="upload-thumb">🦜</div>
+            <div class="upload-info">
+              <div class="upload-name">红腹锦鸡 Chrysolophus pictus</div>
+              <div class="upload-type" style="color:#dc3545">已退回 · 需修改GPS坐标</div>
+              <div class="upload-time">退回时间：2026-06-09 17:30</div>
+            </div>
+            <div class="checkbox-mock">
+            </div>
+          </div>
+          <div class="upload-card-bottom" style="border-top-color:#f5c2c7">
+            <span style="font-size:11px;color:#dc3545;flex:1">审核意见：请补充准确的GPS坐标数据</span>
+            <div class="upload-action" style="color:#dc3545;background:#f8d7da" onclick="goPage('collect')">去修改</div>
+          </div>
+        </div>
+
+        <div class="upload-card">
+          <div class="upload-card-top">
+            <div class="upload-thumb">🌳</div>
+            <div class="upload-info">
+              <div class="upload-name">水杉 Metasequoia glyptostroboides</div>
+              <div class="upload-type">植物种子 · 2张照片 · 1.1MB</div>
+              <div class="upload-time">采集时间：2026-06-08 14:22</div>
+            </div>
+            <div class="checkbox-mock checked">
+              <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </div>
+          <div class="upload-card-bottom">
+            <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+            <div class="upload-percent">待传</div>
+            <div class="upload-action" onclick="showToast('开始上传')">立即上传</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="goPage('home')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#8aa493" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="nav-label">首页</span>
+        </div>
+        <div class="nav-item" onclick="goPage('collect')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <span class="nav-label">采集</span>
+        </div>
+        <div class="nav-fab" onclick="goPage('scan')">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="white" stroke-width="2"/></svg>
+        </div>
+        <div class="nav-item active" onclick="goPage('upload')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="#1a5c2a" stroke-width="2" stroke-linecap="round"/><polyline points="17 8 12 3 7 8" stroke="#1a5c2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="3" x2="12" y2="15" stroke="#1a5c2a" stroke-width="2" stroke-linecap="round"/></svg>
+            <div class="nav-badge">7</div>
+          </div>
+          <span class="nav-label">上传</span>
+        </div>
+        <div class="nav-item" onclick="goPage('mine')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="#8aa493" stroke-width="2"/></svg>
+          </div>
+          <span class="nav-label">我的</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================
+         PAGE: MINE (我的)
+    ======================================================== -->
+    <div class="page" id="page-mine">
+      <div class="mine-header">
+        <div class="mine-profile">
+          <div class="mine-avatar">👨‍🔬</div>
+          <div class="mine-info">
+            <div class="username">张研究员</div>
+            <div class="user-id">工号：HN-2021-0042 · 湖南省林业采集站</div>
+            <div class="mine-badges">
+              <div class="mine-badge">高级采集员</div>
+              <div class="mine-badge">5年工龄</div>
+            </div>
+          </div>
+        </div>
+        <div class="mine-stats-row">
+          <div class="mine-stat">
+            <div class="val">156</div>
+            <div class="lbl">总采集</div>
+          </div>
+          <div class="mine-stat">
+            <div class="val">142</div>
+            <div class="lbl">已审核</div>
+          </div>
+          <div class="mine-stat">
+            <div class="val">98.2%</div>
+            <div class="lbl">通过率</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mine-scroll">
+        <!-- Settings sections -->
+        <div class="settings-section">
+          <div class="settings-section-title">采集设置</div>
+          <div class="setting-item" onclick="showToast('打开GPS设置')">
+            <div class="setting-icon si-green">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#0f5132" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="#0f5132"/><line x1="12" y1="2" x2="12" y2="6" stroke="#0f5132" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="18" x2="12" y2="22" stroke="#0f5132" stroke-width="2" stroke-linecap="round"/><line x1="2" y1="12" x2="6" y2="12" stroke="#0f5132" stroke-width="2" stroke-linecap="round"/><line x1="18" y1="12" x2="22" y2="12" stroke="#0f5132" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">GPS 定位设置</div>
+              <div class="setting-desc">高精度模式 · 已启用北斗</div>
+            </div>
+            <div class="setting-right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="setting-arrow"><path d="M9 18l6-6-6-6" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-icon si-amber">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="#856404" stroke-width="2"/><circle cx="9" cy="9" r="2" fill="#856404"/><path d="M21 15l-5-5L5 21" stroke="#856404" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">照片设置</div>
+              <div class="setting-desc">分辨率：5000万像素 · 自动标注GPS</div>
+            </div>
+            <div class="setting-right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="setting-arrow"><path d="M9 18l6-6-6-6" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-icon si-blue">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke="#055160" stroke-width="2"/><polyline points="17 21 17 13 7 13 7 21" stroke="#055160" stroke-width="2"/><polyline points="7 3 7 8 15 8" stroke="#055160" stroke-width="2"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">自动保存</div>
+              <div class="setting-desc">每60秒自动保存草稿</div>
+            </div>
+            <div class="setting-right">
+              <div class="toggle"><div class="toggle-thumb"></div></div>
+            </div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-icon si-purple">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#4a1a8a" stroke-width="2"/><line x1="12" y1="9" x2="12" y2="13" stroke="#4a1a8a" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" stroke="#4a1a8a" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">必填项提醒</div>
+              <div class="setting-desc">提交前检查必填字段</div>
+            </div>
+            <div class="setting-right">
+              <div class="toggle"><div class="toggle-thumb"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">数据管理</div>
+          <div class="setting-item" onclick="showToast('数据同步中...')">
+            <div class="setting-icon si-green">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><polyline points="23 4 23 10 17 10" stroke="#0f5132" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="1 20 1 14 7 14" stroke="#0f5132" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" stroke="#0f5132" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">基础数据同步</div>
+              <div class="setting-desc">植物种类 · 行政区划 · 上次: 今日08:00</div>
+            </div>
+            <div class="setting-right">
+              <span class="setting-value">同步</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="setting-arrow"><path d="M9 18l6-6-6-6" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="setting-item" onclick="showToast('保存库设置')">
+            <div class="setting-icon si-blue">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="5" rx="9" ry="3" stroke="#055160" stroke-width="2"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" stroke="#055160" stroke-width="2"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" stroke="#055160" stroke-width="2"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">保存库设置</div>
+              <div class="setting-desc">本地存储 · 已用 3.8GB / 512GB</div>
+            </div>
+            <div class="setting-right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="setting-arrow"><path d="M9 18l6-6-6-6" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="setting-item" onclick="showToast('申请采集编号')">
+            <div class="setting-icon si-amber">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="#856404" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="#856404" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="#856404" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="#856404" stroke-width="2"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">申请采集编号</div>
+              <div class="setting-desc">已分配：#001200-#001299 (剩余65个)</div>
+            </div>
+            <div class="setting-right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="setting-arrow"><path d="M9 18l6-6-6-6" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-title">系统与账号</div>
+          <div class="setting-item" onclick="showToast('版本信息')">
+            <div class="setting-icon si-slate">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#2a3a4a" stroke-width="2"/><line x1="12" y1="8" x2="12" y2="12" stroke="#2a3a4a" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="#2a3a4a" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">关于系统</div>
+              <div class="setting-desc">v2.1.0 · HarmonyOS 4.0 · 已是最新版本</div>
+            </div>
+            <div class="setting-right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="setting-arrow"><path d="M9 18l6-6-6-6" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="setting-item" onclick="showToast('日志已导出')">
+            <div class="setting-icon si-slate">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="#2a3a4a" stroke-width="2"/><polyline points="14 2 14 8 20 8" stroke="#2a3a4a" stroke-width="2"/><line x1="16" y1="13" x2="8" y2="13" stroke="#2a3a4a" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="17" x2="8" y2="17" stroke="#2a3a4a" stroke-width="2" stroke-linecap="round"/><polyline points="10 9 9 9 8 9" stroke="#2a3a4a" stroke-width="2"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name">日志管理</div>
+              <div class="setting-desc">查看操作日志 · 导出调试日志</div>
+            </div>
+            <div class="setting-right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="setting-arrow"><path d="M9 18l6-6-6-6" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="setting-item" style="border-bottom:none" onclick="showLogoutConfirm()">
+            <div class="setting-icon si-red">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="#842029" stroke-width="2" stroke-linecap="round"/><polyline points="16 17 21 12 16 7" stroke="#842029" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="12" x2="9" y2="12" stroke="#842029" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="setting-text">
+              <div class="setting-name" style="color:#842029">退出登录</div>
+            </div>
+            <div class="setting-right">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" class="setting-arrow"><path d="M9 18l6-6-6-6" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="bottom-nav">
+        <div class="nav-item" onclick="goPage('home')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#8aa493" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="nav-label">首页</span>
+        </div>
+        <div class="nav-item" onclick="goPage('collect')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <span class="nav-label">采集</span>
+        </div>
+                <div class="nav-fab" onclick="goPage('scan')">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke="white" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke="white" stroke-width="2"/></svg>
+        </div>
+        <div class="nav-item" onclick="goPage('upload')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/><polyline points="17 8 12 3 7 8" stroke="#8aa493" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="3" x2="12" y2="15" stroke="#8aa493" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <span class="nav-label">上传</span>
+        </div>
+        <div class="nav-item active" onclick="goPage('mine')">
+          <div class="nav-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="#1a5c2a" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7" r="4" stroke="#1a5c2a" stroke-width="2"/></svg>
+          </div>
+          <span class="nav-label">我的</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: DETAIL -->
+    <div class="page" id="page-detail">
+      <div class="page-header">
+        <div class="back-btn" onclick="goPage('home')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="#1a5c2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="page-title">采集详情</div>
+          <div class="page-subtitle">SC-2026-001234</div>
+        </div>
+        <div class="page-action" onclick="showToast('更多操作')">···</div>
+      </div>
+
+      <div class="detail-scroll">
+        <div class="detail-photos" onclick="cyclePhoto()">
+          <div class="detail-photo-slider" id="photoSlider">
+            <div class="detail-photo dp1">🌲</div>
+            <div class="detail-photo dp2">🌿</div>
+            <div class="detail-photo dp3">🔬</div>
+          </div>
+          <div class="photo-indicators">
+            <div class="pi-dot active" id="pi0"></div>
+            <div class="pi-dot" id="pi1"></div>
+            <div class="pi-dot" id="pi2"></div>
+          </div>
+        </div>
+
+        <div class="detail-body">
+          <div class="detail-header">
+            <div class="detail-name">马尾松 Pinus massoniana</div>
+            <div class="detail-tags">
+              <div class="detail-tag">植物种子</div>
+              <div class="detail-tag type">松科</div>
+              <div class="detail-tag status">已上传</div>
+            </div>
+            <div class="detail-id">采集编号：SC-2026-001234 · 拉丁名：Pinus massoniana Lamb.</div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-item"><div class="info-label">采集日期</div><div class="info-value">2026-06-10</div></div>
+            <div class="info-item"><div class="info-label">采集人</div><div class="info-value">张研究员</div></div>
+            <div class="info-item"><div class="info-label">采集地点</div><div class="info-value">湖南省长沙市</div></div>
+            <div class="info-item"><div class="info-label">海拔高度</div><div class="info-value">286 m</div></div>
+            <div class="info-item"><div class="info-label">采集数量</div><div class="info-value">150 g</div></div>
+            <div class="info-item"><div class="info-label">成熟度</div><div class="info-value">完全成熟</div></div>
+            <div class="info-item"><div class="info-label">母树树龄</div><div class="info-value">35 年</div></div>
+            <div class="info-item"><div class="info-label">母树胸径</div><div class="info-value">28.5 cm</div></div>
+            <div class="info-item full"><div class="info-label">GPS坐标</div><div class="info-value">N28°23'45" E112°56'32" 海拔:286m</div></div>
+            <div class="info-item full"><div class="info-label">生境描述</div><div class="info-value">山坡针叶混交林，植被覆盖度约80%，周边有多株同龄马尾松</div></div>
+            <div class="info-item full"><div class="info-label">备注</div><div class="info-value">采集时发现周边有多株同龄马尾松，建议扩大采集范围。</div></div>
+          </div>
+
+          <div style="background:white;border-radius:var(--radius-lg);padding:14px;margin-top:10px;box-shadow:var(--shadow-sm)">
+            <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:12px">审核记录</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="width:28px;height:28px;border-radius:50%;background:#d1e7dd;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M9 11l3 3L22 4" stroke="#0f5132" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div><div style="font-size:12px;font-weight:500;color:var(--text-primary)">一级审核通过</div><div style="font-size:11px;color:var(--text-muted)">审核人：李主任 · 2026-06-10 14:32</div></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="width:28px;height:28px;border-radius:50%;background:#d0e4f5;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#055160" stroke-width="2"/><line x1="12" y1="8" x2="12" y2="12" stroke="#055160" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="16" x2="12.01" y2="16" stroke="#055160" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+                <div><div style="font-size:12px;font-weight:500;color:var(--text-primary)">数据上传成功</div><div style="font-size:11px;color:var(--text-muted)">系统自动 · 2026-06-10 11:05</div></div>
+              </div>
+              <div style="display:flex;gap:10px;align-items:flex-start">
+                <div style="width:28px;height:28px;border-radius:50%;background:#e8f5ec;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2L8 7H4l2 4-2 4h4l4 7 4-7h4l-2-4 2-4h-4L12 2z" stroke="#2d8a47" stroke-width="1.5"/></svg>
+                </div>
+                <div><div style="font-size:12px;font-weight:500;color:var(--text-primary)">采集记录创建</div><div style="font-size:11px;color:var(--text-muted)">张研究员 · 2026-06-10 09:23</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-footer">
+        <button class="btn-edit" onclick="goPage('collect')">编辑记录</button>
+        <button class="btn-upload" onclick="showToast('已加入上传队列')">提交上传</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-spinner"></div>
+      <div class="loading-text" id="loadingText">上传中...</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let currentPage = 'login';
+let prevPage = null;
+
+function goPage(name) {
+  const cur = document.getElementById('page-' + currentPage);
+  const next = document.getElementById('page-' + name);
+  if (!next || currentPage === name) return;
+  prevPage = currentPage;
+  cur.classList.remove('active');
+  cur.style.display = 'none';
+  next.style.display = 'flex';
+  next.offsetHeight;
+  next.classList.add('active');
+  currentPage = name;
+}
+
+function goBack() { goPage(prevPage || 'home'); }
+
+function goCollect(tabIndex) {
+  goPage('collect');
+  var tabs = document.querySelectorAll('#page-collect .type-tab');
+  if (tabs[tabIndex]) {
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    tabs[tabIndex].classList.add('active');
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function switchTab(el) {
+  el.parentElement.querySelectorAll('.type-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  showToast('切换至：' + el.textContent.trim());
+}
+
+function switchUploadTab(el) {
+  el.parentElement.querySelectorAll('.upload-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function switchScanMode(el) {
+  el.parentElement.querySelectorAll('.scan-pill').forEach(p => { p.classList.remove('active'); p.classList.add('inactive'); });
+  el.classList.remove('inactive');
+  el.classList.add('active');
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  el.innerHTML = el.classList.contains('checked')
+    ? '<svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    : '';
+}
+
+function showSaveSuccess() {
+  const overlay = document.getElementById('loadingOverlay');
+  const text = document.getElementById('loadingText');
+  text.textContent = '正在保存记录...';
+  overlay.classList.add('show');
+  setTimeout(() => {
+    text.textContent = '保存成功！';
+    setTimeout(() => {
+      overlay.classList.remove('show');
+      showToast('采集记录已保存');
+      goPage('upload');
+    }, 800);
+  }, 1200);
+}
+
+function showUploadProgress() {
+  const overlay = document.getElementById('loadingOverlay');
+  const text = document.getElementById('loadingText');
+  text.textContent = '正在上传数据 (1/7)...';
+  overlay.classList.add('show');
+  let count = 1;
+  const interval = setInterval(() => {
+    count++;
+    if (count <= 7) {
+      text.textContent = '正在上传数据 (' + count + '/7)...';
+    } else {
+      clearInterval(interval);
+      text.textContent = '上传完成！';
+      document.querySelectorAll('.progress-fill').forEach(f => f.style.width = '100%');
+      document.querySelectorAll('.upload-percent').forEach(p => p.textContent = '100%');
+      document.querySelectorAll('.upload-action').forEach(a => {
+        a.textContent = '已完成';
+        a.style.background = '#d1e7dd';
+        a.style.color = '#0f5132';
+      });
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        showToast('全部数据上传成功');
+      }, 800);
+    }
+  }, 400);
+}
+
+function showLogoutConfirm() {
+  if (confirm('确定要退出登录吗？')) {
+    goPage('login');
+    showToast('已退出登录');
+  }
+}
+
+let currentPhoto = 0;
+function cyclePhoto() {
+  currentPhoto = (currentPhoto + 1) % 3;
+  const slider = document.getElementById('photoSlider');
+  if (slider) slider.style.transform = 'translateX(-' + (currentPhoto * 33.33) + '%)';
+  for (let i = 0; i < 3; i++) {
+    const dot = document.getElementById('pi' + i);
+    if (dot) dot.classList.toggle('active', i === currentPhoto);
+  }
+}
+
+document.querySelectorAll('.toggle').forEach(toggle => {
+  toggle.addEventListener('click', () => {
+    toggle.classList.toggle('off');
+    const isOn = !toggle.classList.contains('off');
+    const nameEl = toggle.closest('.setting-item').querySelector('.setting-name');
+    if (nameEl) showToast(nameEl.textContent + '：' + (isOn ? '已开启' : '已关闭'));
+  });
+});
+</script>
+</body>
+</html>
